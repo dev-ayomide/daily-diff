@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 in puzzles · The Daily Diff</title>
+  <meta name="description" content="A repo's whole year, one crossword per day, with its words of the month." />
+  <meta property="og:title" content="2026 in puzzles · The Daily Diff" />
+  <meta property="og:image" content="/og.png" />
+  <meta name="theme-color" content="#fbfaf6" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">+/−</span>The Daily Diff</a>
+      <nav class="nav">
+        <a href="/" id="navToday">Today</a>
+        <a href="/year/netlify/cli" aria-current="page"><span class="hide-sm">2026 in </span>puzzles</a>
+        <a href="/how">How<span class="hide-sm"> it's built</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="app">
+    <div class="loading">
+      <div>Reading the whole year…</div>
+      <div class="bar"></div>
+      <ol id="steps"><li>backfilling 2026's commits</li><li>generate_series() over 365 days</li><li>ts_stat() month by month</li><li>finding the longest streak</li></ol>
+    </div>
+  </main>
+  <footer><div class="wrap"><span>The Daily Diff · computed by Postgres on Netlify Database</span><span>not affiliated with GitHub or any repo shown</span></div></footer>
+  <script src="/js/shared.js"></script>
+  <script src="/js/year.js"></script>
+</body>
+</html>

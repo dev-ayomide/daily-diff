@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 860px; background: #fbfaf6; color: #16150f; font-family: Geist, sans-serif; padding: 40px 56px; align-items: center; display: grid; grid-template-columns: 760px 1fr; gap: 48px; }
+  ._x { }
+  .shot { border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.08); align-self: center; }
+  .shot img { width: 100%; display: block; }
+  .cap { font-family: 'Geist Mono'; font-size: 13px; color: #8a8677; margin-top: 14px; }
+  .shot { background: #12110d; }
+  h1 { font-family: "Instrument Serif"; font-weight: 400; font-size: 54px; line-height: 1; letter-spacing: -.01em; }
+  h1 em { color: #8a8677; }
+  .lede { font-size: 17px; color: #4a473d; margin: 12px 0 22px; line-height: 1.45; }
+  .hunk { font-family: "Geist Mono"; font-size: 14px; color: #0969da; background: #ddf4ff; padding: 5px 10px; border-radius: 7px; display: inline-block; margin-bottom: 14px; }
+  .step { border: 1px solid #e6e3d9; background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .step h3 { font-family: "Geist Mono"; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #1a7f37; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .step h3 span { color: #8a8677; text-transform: none; letter-spacing: 0; }
+  pre { font-family: "Geist Mono"; font-size: 12.5px; line-height: 1.5; color: #16150f; background: #f4f2ea; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; }
+  .k { color: #8250df; } .f { color: #0969da; } .s { color: #1a7f37; }
+  .step p { font-size: 14px; color: #4a473d; margin-top: 8px; line-height: 1.45; }
+  .words { font-family: "Geist Mono"; font-size: 13px; margin-top: 8px; }
+  .words b { background: #dafbe1; color: #1a7f37; padding: 1px 6px; border-radius: 4px; font-weight: 500; }
+  .words i { color: #8a8677; font-style: normal; }
+  .foot { font-family: "Geist Mono"; font-size: 13px; color: #8a8677; margin-top: 4px; }
+</style></head>
+<body>
+  <div style="align-self:center"><div class="shot"><img src="app-shot.png"></div><p class="cap">daily-diff.netlify.app/r/withastro/astro · this morning's puzzle, built from 32 commits</p></div>
+  <div>
+    <div class="hunk">@@ Netlify Database · Postgres @@</div>
+    <h1>The database <em>writes the puzzle.</em></h1>
+    <p class="lede">Every word, clue, rank and streak in The Daily Diff is computed by SQL on Netlify Database. No AI writes anything; the words come straight from the team's commits.</p>
+
+    <div class="step"><h3>1 · pick the words <span>4.8 ms · 40 rows</span></h3>
+<pre><span class="k">SELECT</span> win.word, win.ndoc * <span class="f">ln</span>((total.n + 1) / history.ndoc) <span class="k">AS</span> score
+<span class="k">FROM</span> <span class="f">ts_stat</span>(<span class="s">'…this week''s commits'</span>) win
+<span class="k">JOIN</span> <span class="f">ts_stat</span>(<span class="s">'…all-time commits'</span>) history <span class="k">USING</span> (word)</pre>
+      <p>TF-IDF in SQL over a generated <code>tsvector</code> column with a GIN index: a word scores high when it's common this week and rare all year.</p>
+      <div class="words"><b>storage 31.9</b> <b>driver 24.1</b> <b>snapshot 18.9</b> <b>metadata 15.0</b> <i>· "update" and "fix" never make it</i></div>
+    </div>
+
+    <div class="step"><h3>2 · find each clue <span>2.6 ms · 66 rows</span></h3>
+<pre><span class="k">CROSS JOIN LATERAL</span> (<span class="k">SELECT</span> message <span class="k">FROM</span> commits
+  <span class="k">WHERE</span> tsv @@ <span class="f">to_tsquery</span>(<span class="s">'simple'</span>, word) <span class="k">ORDER BY</span> <span class="f">length</span>(message) <span class="k">LIMIT</span> 4)</pre>
+      <p>The shortest real commit containing each word becomes its clue, with the word blanked out. The grid is stored as JSONB, one row per repo per day.</p>
+    </div>
+
+    <div class="step"><h3>3 · rank, streak, year <span>per solve</span></h3>
+<pre><span class="f">RANK</span>() <span class="k">OVER</span> (<span class="k">ORDER BY</span> seconds), <span class="f">PERCENT_RANK</span>() <span class="k">OVER</span> (…)
+day - <span class="f">ROW_NUMBER</span>() <span class="k">OVER</span> (<span class="k">ORDER BY</span> day)   <span class="s">-- gaps-and-islands streaks</span>
+<span class="f">generate_series</span>(<span class="s">'2026-01-01'</span>, <span class="s">'2026-12-31'</span>, <span class="s">'1 day'</span>) <span class="s">-- the year calendar</span></pre>
+    </div>
+    <p class="foot">Every page has a "Show the SQL" drawer with the real queries and timings · daily-diff.netlify.app</p>
+  </div>
+</body></html>
