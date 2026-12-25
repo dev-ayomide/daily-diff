@@ -2,6 +2,8 @@
 
 **A two-minute morning crossword made from your team's commits. Solve it and you've read the changelog.**
 
+🥈 **2nd place overall, [Netlify Unwrapped 2026](https://www.netlify.com/unwrapped/showcase/)** · built by [Ayomide Taiwo](https://devayomide.vercel.app/)
+
 ▶ **Play:** https://daily-diff.netlify.app · no login required
 
 ![The database writes the puzzle](submission/daily-diff-netlify-database.png)
